@@ -1,6 +1,6 @@
 Nome: Deivid Alves Antunes
 matrícula: 	20250023753
-Repositório
+Repositório: https://github.com/deividalvesantuness/mini_pdv_lp2
 
 # Mini PDV
 
