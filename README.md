@@ -57,7 +57,7 @@ O código está dividido em quatro camadas:
 - `dominio/`: as classes e as regras de negócio, em Python puro. Tem `Usuario` (com `Gerente` e `Operador`), `Produto` (com `ProdutoUnitario` e `ProdutoPorPeso`), `Pagamento` (com `Dinheiro`, `Pix` e `Cartao`), `Venda`, `ItemVenda` e `Cliente`. Os erros também ficam aqui e todos herdam de `DominioError`.
 - `repositorios/`: lê e grava os dados em JSON, na pasta `dados/`. Tudo é carregado quando o sistema inicia.
 - `servicos/`: só organiza o fluxo. Converte o texto dos formulários, busca os objetos, chama o domínio e salva. Não tem regra de negócio.
-- `web/`: as views do Django. Elas só chamam os serviços e mostram a mensagem do erro quando acontece um `DominioError`. O HTML é puro, sem CSS. Não há banco de dados nem ORM, e a sessão fica num cookie assinado.
+- `web/`: as views do Django. Elas só chamam os serviços e mostram a mensagem do erro quando acontece um `DominioError`. html com css simples. não há banco de dados nem ORM, e a sessão fica num cookie assinado.
 
 Todos os valores em dinheiro usam `Decimal`.
 
