@@ -1,0 +1,18 @@
+{% extends "web/base.html" %}
+{% block titulo %}Relatórios{% endblock %}
+{% block conteudo %}
+<h2>Relatórios de {{ data|date:"d/m/Y" }}</h2>
+<h3>Resumo do dia</h3>
+<ul>
+<li>Vendas pagas: {{ do_dia.quantidade_pagas }}</li>
+<li>Total faturado: {{ do_dia.total_faturado }}</li>
+<li>Vendas canceladas: {{ do_dia.quantidade_canceladas }}</li>
+</ul>
+<h3>Por forma de pagamento</h3>
+<table border="1">
+<tr><th>Forma</th><th>Total</th></tr>
+{% for forma, total in por_forma.items %}
+<tr><td>{{ forma }}</td><td>{{ total }}</td></tr>
+{% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "web/base.html" %}
+{% block titulo %}Clientes{% endblock %}
+{% block conteudo %}
+<h2>Clientes</h2>
+<table border="1">
+<tr><th>Nome</th><th>CPF</th></tr>
+{% for cliente in clientes %}
+<tr><td>{{ cliente.nome }}</td><td>{{ cliente.cpf }}</td></tr>
+{% empty %}
+<tr><td colspan="2">Nenhum cliente.</td></tr>
+{% endfor %}
+</table>
+<h3>Cadastrar cliente</h3>
+<form method="post" action="{% url 'cadastrar_cliente' %}">
+{% csrf_token %}
+<p><label>Nome: <input type="text" name="nome"></label></p>
+<p><label>CPF (11 dígitos): <input type="text" name="cpf"></label></p>
+<p><button type="submit">Cadastrar</button></p>
+</form>
+{% endblock %}

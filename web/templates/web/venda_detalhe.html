@@ -1,0 +1,104 @@
+{% extends "web/base.html" %}
+{% block titulo %}Venda{% endblock %}
+{% block conteudo %}
+<h2>Venda de {{ venda.criada_em|date:"d/m/Y H:i" }}</h2>
+<p>Status: {{ venda.status.value }} | Operador: {{ venda.operador.nome }} | Cliente: {{ venda.cliente.nome|default:"-" }}</p>
+{% if venda.motivo_cancelamento %}<p>Motivo do cancelamento: {{ venda.motivo_cancelamento }}</p>{% endif %}
+
+<h3>Itens</h3>
+<table border="1">
+<tr><th>Produto</th><th>Quantidade</th><th>Preço unitário</th><th>Subtotal</th><th></th></tr>
+{% for item in venda.itens %}
+<tr>
+<td>{{ item.produto.nome }}</td>
+<td>{{ item.quantidade }}</td>
+<td>{{ item.preco_unitario }}</td>
+<td>{{ item.subtotal }}</td>
+<td>
+{% if venda.status.value == "ABERTA" %}
+<form method="post" action="{% url 'remover_item' venda.id %}">
+{% csrf_token %}
+<input type="hidden" name="produto_id" value="{{ item.produto.id }}">
+<button type="submit">Remover</button>
+</form>
+{% endif %}
+</td>
+</tr>
+{% empty %}
+<tr><td colspan="5">Sem itens.</td></tr>
+{% endfor %}
+</table>
+<p>Subtotal: {{ venda.subtotal }} | Desconto: {{ venda.desconto_pct }}% (- {{ venda.valor_desconto }}) | Total: {{ venda.total }}</p>
+
+{% if venda.status.value == "ABERTA" %}
+<h3>Adicionar item</h3>
+<form method="post" action="{% url 'adicionar_item' venda.id %}">
+{% csrf_token %}
+<select name="produto_id">
+{% for produto in produtos %}<option value="{{ produto.id }}">{{ produto.nome }} ({{ produto.preco }})</option>{% endfor %}
+</select>
+<label>Quantidade: <input type="text" name="quantidade" value="1"></label>
+<button type="submit">Adicionar</button>
+</form>
+
+<h3>Desconto</h3>
+<form method="post" action="{% url 'aplicar_desconto' venda.id %}">
+{% csrf_token %}
+<label>Desconto (%): <input type="text" name="desconto" value="{{ venda.desconto_pct }}"></label>
+<button type="submit">Aplicar desconto</button>
+</form>
+
+{% endif %}
+
+<h3>Pagamento</h3>
+<details>
+<summary>Dinheiro</summary>
+<form method="post" action="{% url 'pagar' venda.id %}">
+{% csrf_token %}
+<input type="hidden" name="forma" value="dinheiro">
+<p><label>Valor recebido: <input type="text" name="valor_recebido"></label></p>
+<p><button type="submit">Pagar</button></p>
+</form>
+</details>
+<details>
+<summary>Pix</summary>
+<form method="post" action="{% url 'pagar' venda.id %}">
+{% csrf_token %}
+<input type="hidden" name="forma" value="pix">
+<p><button type="submit">Pagar</button></p>
+</form>
+</details>
+<details>
+<summary>Cartão</summary>
+<form method="post" action="{% url 'pagar' venda.id %}">
+{% csrf_token %}
+<input type="hidden" name="forma" value="cartao">
+<p><label>Bandeira:
+<select name="bandeira">
+{% for bandeira in bandeiras %}<option value="{{ bandeira }}">{{ bandeira }}</option>{% endfor %}
+</select></label></p>
+<p><button type="submit">Pagar</button></p>
+</form>
+</details>
+
+
+{% if venda.status.value == "PAGA" %}
+<h3>Pagamento realizado</h3>
+<p>Valor final: {{ venda.valor_final }}</p>
+{% if troco is not None %}
+<p>Valor recebido: {{ venda.pagamento.valor_recebido }} | Troco: {{ troco }}</p>
+{% elif venda.pagamento.bandeira %}
+<p>Cartão: {{ venda.pagamento.bandeira }}</p>
+{% endif %}
+{% endif %}
+
+{% if venda.status.value != "CANCELADA" and usuario.pode_cancelar_venda %}
+<h3>Cancelar venda</h3>
+<form method="post" action="{% url 'cancelar' venda.id %}">
+{% csrf_token %}
+<label>Motivo: <input type="text" name="motivo"></label>
+<button type="submit">Cancelar venda</button>
+</form>
+{% endif %}
+<p><a href="{% url 'vendas' %}">Voltar</a></p>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% if messages %}
+<ul>
+{% for mensagem in messages %}
+<li>{% if mensagem.level_tag == "error" %}Erro: {% endif %}{{ mensagem }}</li>
+{% endfor %}
+</ul>
+{% endif %}

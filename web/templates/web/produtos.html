@@ -1,0 +1,54 @@
+{% extends "web/base.html" %}
+{% block titulo %}Produtos{% endblock %}
+{% block conteudo %}
+<h2>Produtos</h2>
+<table border="1">
+<tr><th>Nome</th><th>Preço</th><th>Estoque</th><th>Ativo</th>{% if usuario.pode_administrar %}<th>Ações</th>{% endif %}</tr>
+{% for produto in produtos %}
+<tr>
+<td>{{ produto.nome }}</td>
+<td>{{ produto.preco }}</td>
+<td>{{ produto.estoque }}</td>
+<td>{% if produto.ativo %}Sim{% else %}Não{% endif %}</td>
+{% if usuario.pode_administrar %}
+<td>
+<form method="post" action="{% url 'editar_produto' produto.id %}">
+{% csrf_token %}
+<input type="text" name="nome" value="{{ produto.nome }}">
+<input type="text" name="preco" value="{{ produto.preco }}">
+<button type="submit">Salvar</button>
+</form>
+<form method="post" action="{% url 'repor_estoque' produto.id %}">
+{% csrf_token %}
+<input type="text" name="quantidade">
+<button type="submit">Repor estoque</button>
+</form>
+{% if produto.ativo %}
+<form method="post" action="{% url 'desativar_produto' produto.id %}">{% csrf_token %}<button type="submit">Desativar</button></form>
+{% else %}
+<form method="post" action="{% url 'ativar_produto' produto.id %}">{% csrf_token %}<button type="submit">Ativar</button></form>
+{% endif %}
+</td>
+{% endif %}
+</tr>
+{% empty %}
+<tr><td colspan="5">Nenhum produto.</td></tr>
+{% endfor %}
+</table>
+
+{% if usuario.pode_administrar %}
+<h3>Cadastrar produto</h3>
+<form method="post" action="{% url 'cadastrar_produto' %}">
+{% csrf_token %}
+<p><label>Tipo:
+<select name="tipo">
+<option value="unitario">Unitário</option>
+<option value="peso">Por peso</option>
+</select></label></p>
+<p><label>Nome: <input type="text" name="nome"></label></p>
+<p><label>Preço: <input type="text" name="preco"></label></p>
+<p><label>Estoque: <input type="text" name="estoque" value="0"></label></p>
+<p><button type="submit">Cadastrar</button></p>
+</form>
+{% endif %}
+{% endblock %}

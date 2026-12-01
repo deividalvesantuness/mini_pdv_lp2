@@ -1,0 +1,21 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<title>Mini PDV - {% block titulo %}{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'web/style.css' %}">
+</head>
+<body>
+<header>
+<h1>Mini PDV</h1>
+{% if usuario %}{% include "web/_menu.html" %}{% endif %}
+</header>
+<main>
+{% include "web/_mensagens.html" %}
+{% block conteudo %}{% endblock %}
+</main>
+<footer>
+<p>Mini PDV - Trabalho de POO</p>
+</footer>
+</body>
+</html>

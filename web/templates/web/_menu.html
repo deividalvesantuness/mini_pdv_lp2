@@ -1,0 +1,11 @@
+<p>
+<a href="{% url 'vendas' %}">Vendas</a> |
+<a href="{% url 'produtos' %}">Produtos</a> |
+<a href="{% url 'clientes' %}">Clientes</a>
+{% if usuario.pode_administrar %}
+| <a href="{% url 'usuarios' %}">Usuários</a>
+| <a href="{% url 'relatorios' %}">Relatórios</a>
+{% endif %}
+| {{ usuario.nome }} (<a href="{% url 'logout' %}">sair</a>)
+</p>
+<hr>
